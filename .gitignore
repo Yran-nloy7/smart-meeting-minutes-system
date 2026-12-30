@@ -1,0 +1,15 @@
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+.env
+.DS_Store
+data/
+backend/data/
+models/
+FunASR/
+third_party/
+asr_logs/
+.pytest_cache/

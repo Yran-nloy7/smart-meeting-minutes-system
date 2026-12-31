@@ -26,7 +26,7 @@ def list_todos(db: Session = Depends(get_db)) -> list[Todo]:
 def create_todo(payload: TodoCreate, db: Session = Depends(get_db)) -> Todo:
     if payload.meeting_id is not None and db.get(Meeting, payload.meeting_id) is None:
         raise HTTPException(status_code=404, detail="会议不存在")
-    todo = Todo(title=payload.title.strip(), meeting_id=payload.meeting_id)
+    todo = Todo(title=payload.title.strip(), meeting_id=payload.meeting_id, due_at=payload.due_at)
     db.add(todo)
     db.commit()
     db.refresh(todo)
@@ -40,6 +40,8 @@ def update_todo(todo_id: int, payload: TodoUpdate, db: Session = Depends(get_db)
         todo.title = payload.title.strip()
     if payload.done is not None:
         todo.done = payload.done
+    if "due_at" in payload.model_fields_set:
+        todo.due_at = payload.due_at
     todo.updated_at = datetime.now(UTC)
     db.commit()
     db.refresh(todo)

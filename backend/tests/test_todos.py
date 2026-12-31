@@ -10,10 +10,11 @@ from app.main import app
 
 def test_todo_flow():
     with TestClient(app) as client:
-        created = client.post("/api/todos", json={"title": "整理开题材料"})
+        created = client.post("/api/todos", json={"title": "整理开题材料", "due_at": "2026-12-31T18:00:00"})
         assert created.status_code == 200
         todo_id = created.json()["id"]
         assert created.json()["done"] is False
+        assert created.json()["due_at"] is not None
 
         listed = client.get("/api/todos")
         assert any(item["id"] == todo_id for item in listed.json())

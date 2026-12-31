@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../api";
 import { MicCapture } from "../audio";
 import type { LiveEvent, Meeting, Transcript } from "../types";
+import VoicePill from "./VoicePill.vue";
 
 const props = defineProps<{ meetingId: number }>();
 const emit = defineEmits<{ finished: [id: number]; back: [] }>();
@@ -28,11 +29,7 @@ function captureErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : "无法开始采集";
 }
 
-const elapsedLabel = computed(() => {
-  const minutes = String(Math.floor(elapsed.value / 60)).padStart(2, "0");
-  const seconds = String(elapsed.value % 60).padStart(2, "0");
-  return `${minutes}:${seconds}`;
-});
+const elapsedLabel = computed(() => elapsed.value);
 
 function tick() {
   elapsed.value = Math.floor((Date.now() - startedAt) / 1000);
@@ -113,12 +110,21 @@ async function finishMeeting() {
   emit("finished", props.meetingId);
 }
 
+function onPill() {
+  if (capturing.value) {
+    void finishMeeting();
+    return;
+  }
+  void startCapture();
+}
+
 watch(
   () => props.meetingId,
   async () => {
     stopCapture(true);
     try {
       await load();
+      await startCapture();
     } catch (err) {
       error.value = err instanceof Error ? err.message : "会议不存在";
     }
@@ -128,6 +134,7 @@ watch(
 onMounted(async () => {
   try {
     await load();
+    await startCapture();
   } catch (err) {
     error.value = err instanceof Error ? err.message : "会议不存在";
   }
@@ -137,31 +144,23 @@ onBeforeUnmount(() => stopCapture(true));
 </script>
 
 <template>
-  <div class="step-pane session-pane">
-    <button class="bento-link" type="button" @click="emit('back')">返回会议列表</button>
-    <p class="hello-sub">{{ capturing ? "正在听这场会" : "准备好后开始采集" }}</p>
-    <h1>{{ meeting?.title || "实时会议" }}</h1>
-    <p class="hello-sub">采集和字幕都留在这个框里。</p>
-    <div class="timer">{{ elapsedLabel }}</div>
-    <p class="hello-sub">
-      <span v-if="capturing" class="pulse"></span>
-      {{ capturing ? "采集中" : "未采集" }} · {{ finals.length }} 句
-    </p>
-    <div class="session-actions">
-      <button class="btn btn-light" type="button" :disabled="capturing" @click="startCapture">开始采集</button>
-      <button class="btn btn-ghost stepper-ghost" type="button" :disabled="!capturing" @click="stopCapture(true)">停止采集</button>
-      <button class="btn btn-sage" type="button" @click="finishMeeting">结束会议</button>
-    </div>
+  <div class="live-stage">
+    <button class="text-link" type="button" @click="emit('back')">返回</button>
+    <p class="live-title">{{ meeting?.title || "实时会议" }}</p>
+    <VoicePill :active="capturing" :elapsed="elapsedLabel" @press="onPill" />
+    <p class="quiet">{{ capturing ? "再点一次结束这场会" : "点胶囊重新开始听" }}</p>
     <p v-if="error" class="error">{{ error }}</p>
-    <div class="captions">
-      <p v-if="!finals.length && !draft" class="empty">开始采集后，这里会出现实时字幕。</p>
-      <article v-for="item in finals" :key="item.id" class="caption">
-        <time>{{ item.start_ms != null ? `${(item.start_ms / 1000).toFixed(1)}s` : "已确认" }}</time>
-        {{ item.text }}
+    <div class="chat-thread live-thread">
+      <p v-if="!finals.length && !draft" class="quiet">开始后，句子会出现在这里。</p>
+      <article v-for="(item, index) in finals" :key="item.id" class="chat-bubble" :class="{ mine: index % 2 === 1 }">
+        <header>
+          <strong>{{ item.speaker_name || "发言人" }}</strong>
+        </header>
+        <p>{{ item.text }}</p>
       </article>
-      <article v-if="draft" class="caption draft">
-        <time>正在识别</time>
-        {{ draft }}
+      <article v-if="draft" class="chat-bubble draft">
+        <header><strong>正在识别</strong></header>
+        <p>{{ draft }}</p>
       </article>
     </div>
   </div>

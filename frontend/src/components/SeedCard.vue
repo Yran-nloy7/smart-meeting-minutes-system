@@ -48,32 +48,24 @@ onMounted(() => {
 </script>
 
 <template>
-  <article class="bento-card bento-glow seed-card tone-seed">
-    <svg class="bento-waves" viewBox="0 0 240 120" aria-hidden="true">
-      <path d="M0 42 C 40 18, 80 58, 120 34 C 160 12, 200 48, 240 28 L240 0 L0 0 Z" />
-      <path d="M0 68 C 50 40, 90 82, 140 56 C 180 36, 210 70, 240 50 L240 0 L0 0 Z" />
-    </svg>
-    <button class="bento-art seed-art" type="button" @click="waterSeed">
+  <article class="widget seed-card magic-card">
+    <button class="seed-art" type="button" @click="waterSeed">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <ellipse cx="60" cy="96" rx="28" ry="8" fill="rgba(21,33,28,0.28)" />
-        <path d="M60 92V58" stroke="#dce4dc" stroke-width="3" stroke-linecap="round" />
+        <ellipse cx="60" cy="96" rx="28" ry="8" fill="rgba(17,17,17,0.08)" />
+        <path d="M60 92V58" stroke="#111111" stroke-width="3" stroke-linecap="round" />
         <path
           v-if="seed.growth >= 2"
           d="M58 70c-12 1-20-7-21-20 14-1 21 8 21 20Z"
-          fill="#8eaa90"
+          fill="#6b6b6b"
         />
         <path
           v-if="seed.growth >= 5"
           d="M62 64c12 0 20-8 20-21-14 0-20 9-20 21Z"
-          fill="#c5d7b8"
+          fill="#111111"
         />
-        <circle v-if="seed.growth < 2" cx="60" cy="86" r="8" fill="#c4b48a" />
+        <circle v-if="seed.growth < 2" cx="60" cy="86" r="8" fill="#6b6b6b" />
       </svg>
       <span>{{ hint }}</span>
     </button>
-    <div class="bento-copy">
-      <h2>种子养育</h2>
-      <p>点一下浇水，看着它慢慢长高。</p>
-    </div>
   </article>
 </template>

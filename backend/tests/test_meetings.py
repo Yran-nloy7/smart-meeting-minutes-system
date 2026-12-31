@@ -28,6 +28,11 @@ def test_health_and_meeting_flow():
         stopped = client.post(f"/api/meetings/{meeting_id}/stop")
         assert stopped.json()["status"] == "stopped"
 
+        renamed = client.patch(f"/api/meetings/{meeting_id}", json={"title": "开题讨论修订", "pinned": True})
+        assert renamed.status_code == 200
+        assert renamed.json()["title"] == "开题讨论修订"
+        assert renamed.json()["pinned"] is True
+
 
 def test_hotword_and_mock_realtime():
     with TestClient(app) as client:
@@ -60,3 +65,13 @@ def test_hotword_and_mock_realtime():
         transcripts = client.get(f"/api/meetings/{meeting_id}/transcripts")
         assert transcripts.status_code == 200
         assert len(transcripts.json()) >= 1
+        segment_id = transcripts.json()[0]["id"]
+        edited = client.patch(
+            f"/api/meetings/{meeting_id}/transcripts/{segment_id}",
+            json={"text": "改过的句子", "speaker_name": "主持人"},
+        )
+        assert edited.status_code == 200
+        assert edited.json()["text"] == "改过的句子"
+        assert edited.json()["speaker_name"] == "主持人"
+        audio = client.get(f"/api/meetings/{meeting_id}/audio")
+        assert audio.status_code == 200

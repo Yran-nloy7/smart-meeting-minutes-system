@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401
 from app.config import settings
-from app.db import Base, engine
+from app.db import Base, engine, ensure_schema
 from app.realtime import router as realtime_router
 from app.routers.health import router as health_router
 from app.routers.hotwords import router as hotword_router
@@ -16,10 +16,12 @@ from app.routers.todos import router as todo_router
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_schema()
     yield
 
 
 Base.metadata.create_all(bind=engine)
+ensure_schema()
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)

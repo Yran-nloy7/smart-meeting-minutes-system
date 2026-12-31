@@ -5,6 +5,9 @@ export type Meeting = {
   created_at: string;
   started_at: string | null;
   ended_at: string | null;
+  pinned: boolean;
+  sort_order: number;
+  has_audio: boolean;
 };
 
 export type Transcript = {
@@ -31,6 +34,7 @@ export type Todo = {
   title: string;
   done: boolean;
   meeting_id: number | null;
+  due_at: string | null;
   created_at: string;
   updated_at: string;
 };

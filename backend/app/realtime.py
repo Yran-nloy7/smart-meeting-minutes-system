@@ -5,6 +5,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
 from app.asr.factory import create_asr_session
+from app.audio_store import append_pcm, finalize_wav
 from app.config import settings
 from app.db import SessionLocal
 from app.models import Hotword, Meeting, TranscriptSegment
@@ -91,6 +92,7 @@ async def meeting_socket(websocket: WebSocket, meeting_id: int) -> None:
             if message.get("type") == "websocket.disconnect":
                 break
             if "bytes" in message and message["bytes"] is not None:
+                append_pcm(meeting_id, message["bytes"])
                 await asr.send_audio(message["bytes"])
                 continue
             if "text" in message and message["text"]:
@@ -111,8 +113,12 @@ async def meeting_socket(websocket: WebSocket, meeting_id: int) -> None:
                 reader_task.cancel()
         await asr.close()
         meeting = db.get(Meeting, meeting_id)
-        if meeting is not None and meeting.status == "recording":
-            meeting.status = "stopped"
+        if meeting is not None:
+            wav = finalize_wav(meeting_id)
+            if wav:
+                meeting.audio_path = wav
+            if meeting.status == "recording":
+                meeting.status = "stopped"
             db.commit()
         db.close()
         try:

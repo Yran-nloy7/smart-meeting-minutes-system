@@ -68,24 +68,20 @@ onMounted(loadWeather);
 </script>
 
 <template>
-  <article class="bento-card bento-glow weather-card tone-weather">
-    <svg class="bento-waves" viewBox="0 0 240 120" aria-hidden="true">
-      <path d="M0 42 C 40 18, 80 58, 120 34 C 160 12, 200 48, 240 28 L240 0 L0 0 Z" />
-      <path d="M0 68 C 50 40, 90 82, 140 56 C 180 36, 210 70, 240 50 L240 0 L0 0 Z" />
-    </svg>
-    <div class="bento-art weather-art">
+  <article class="widget weather-card magic-card">
+    <div class="widget-copy">
       <strong>{{ weather ? `${weather.temperature}°` : loading ? "…" : "—" }}</strong>
-      <span>{{ weather ? `${weather.label} · 湿度 ${weather.humidity}%` : "天气与湿度" }}</span>
+      <span>{{ weather ? `${weather.label} · 湿度 ${weather.humidity}% · ${city}` : city }}</span>
     </div>
-    <div class="bento-copy">
-      <h2>天气湿度</h2>
-      <p>{{ city }} · 可改城市</p>
+    <div class="bento-meta">
+      <strong>天气</strong>
+      <span>本机城市的实时天气</span>
     </div>
     <form v-if="editing" class="weather-form" @submit.prevent="saveCity">
       <input v-model="draft" type="text" maxlength="32" placeholder="城市，例如上海" />
-      <button class="btn btn-sage" type="submit">保存</button>
+      <button class="text-link" type="submit">保存</button>
     </form>
-    <button v-else class="bento-link" type="button" @click="editing = true">设置城市</button>
+    <button v-else class="text-link" type="button" @click="editing = true">设置城市</button>
     <p v-if="error" class="bento-error">{{ error }}</p>
   </article>
 </template>

@@ -9,6 +9,15 @@ from app.asr.base import AsrResult
 from app.config import settings
 
 
+def _speaker_name(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    name = value.strip()
+    if not name or name.lower() == "unknown":
+        return None
+    return name
+
+
 class FunasrSession:
     def __init__(self, url: str | None = None) -> None:
         self.url = url or settings.funasr_ws_url
@@ -46,7 +55,7 @@ class FunasrSession:
     async def finish(self) -> None:
         if self._ws is None:
             return
-        await self._ws.send(json.dumps({"is_speaking": False}))
+        await self._ws.send(json.dumps({"is_speaking": False, "is_end": True}))
 
     async def results(self) -> AsyncIterator[AsrResult]:
         while True:
@@ -94,7 +103,7 @@ class FunasrSession:
                         start_ms=start_ms,
                         end_ms=end_ms,
                         speaker_id=str(data["spk"]) if data.get("spk") is not None else None,
-                        speaker_name=data.get("spk_name"),
+                        speaker_name=_speaker_name(data.get("spk_name")),
                         raw=data,
                     )
                 )

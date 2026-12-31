@@ -4,13 +4,15 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VENV_DIR="$ROOT_DIR/backend/.venv"
 FUNASR_DIR="$ROOT_DIR/third_party/FunASR"
+PYTHON_BIN="$VENV_DIR/bin/python"
 
 if [ ! -d "$VENV_DIR" ]; then
   python3.12 -m venv "$VENV_DIR"
 fi
 
-source "$VENV_DIR/bin/activate"
-python -m pip install -q "funasr" "torch" "torchaudio" "scipy" "websockets>=11"
+if ! "$PYTHON_BIN" -c "import funasr, torch, torchaudio, scipy, modelscope" >/dev/null 2>&1; then
+  "$PYTHON_BIN" -m pip install -r "$ROOT_DIR/backend/requirements-funasr.txt"
+fi
 
 if [ ! -d "$FUNASR_DIR/runtime/python/websocket" ]; then
   mkdir -p "$ROOT_DIR/third_party"
@@ -19,9 +21,10 @@ if [ ! -d "$FUNASR_DIR/runtime/python/websocket" ]; then
 fi
 
 cd "$FUNASR_DIR"
-exec python runtime/python/websocket/funasr_wss_server.py \
+exec "$PYTHON_BIN" "$ROOT_DIR/scripts/run_funasr_server.py" \
   --host 127.0.0.1 \
   --port 10095 \
   --ngpu 0 \
   --device cpu \
+  --ncpu 4 \
   --certfile ""

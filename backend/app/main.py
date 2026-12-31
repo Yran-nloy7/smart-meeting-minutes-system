@@ -10,6 +10,7 @@ from app.realtime import router as realtime_router
 from app.routers.health import router as health_router
 from app.routers.hotwords import router as hotword_router
 from app.routers.meetings import router as meeting_router
+from app.routers.todos import router as todo_router
 
 
 @asynccontextmanager
@@ -31,5 +32,6 @@ app.add_middleware(
 )
 app.include_router(health_router)
 app.include_router(meeting_router)
+app.include_router(todo_router)
 app.include_router(hotword_router)
 app.include_router(realtime_router)

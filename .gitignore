@@ -13,3 +13,6 @@ FunASR/
 third_party/
 asr_logs/
 .pytest_cache/
+frontend/node_modules/
+frontend/dist/
+node_modules/

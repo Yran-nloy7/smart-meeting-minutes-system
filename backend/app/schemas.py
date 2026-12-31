@@ -51,3 +51,24 @@ class HealthOut(BaseModel):
     asr_engine: str
     speaker_engine: str
     funasr_reachable: bool
+
+
+class TodoCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    meeting_id: int | None = None
+
+
+class TodoUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    done: bool | None = None
+
+
+class TodoOut(BaseModel):
+    id: int
+    title: str
+    done: bool
+    meeting_id: int | None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}

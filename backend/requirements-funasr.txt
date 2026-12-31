@@ -1,0 +1,7 @@
+funasr
+torch
+torchaudio
+scipy
+modelscope
+websockets>=13.0
+numpy
